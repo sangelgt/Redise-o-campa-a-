@@ -1,0 +1,829 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Propuesta de Nueva Campaña — V-ASCULAX</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--cobalt:#004AAD;--cobalt-dark:#003580;--cyan:#00B6FF;--cyan-text:#0088CC;--white:#FFFFFF;--charcoal:#2D3748;
+--silver:#F8F9FA;--gradient:linear-gradient(135deg,#004AAD 0%,#0077D4 50%,#00B6FF 100%);
+--glass:rgba(255,255,255,0.85);--shadow:0 4px 24px rgba(0,74,173,0.12);
+--radius:12px;--nav-height:64px;
+}
+
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif;font-weight:400;background:var(--silver);color:var(--charcoal);overflow:hidden;height:100dvh;width:100vw;line-height:1.6}
+
+.presentation{position:relative;width:100%;height:100dvh;overflow:hidden}
+
+.slide{
+position:absolute;inset:0;display:flex;flex-direction:column;
+padding:0;opacity:0;transform:translateX(40px);transition:opacity 0.4s ease,transform 0.4s ease;
+pointer-events:none;background:var(--white);overflow:hidden;
+}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:auto;z-index:1}
+.slide.prev{opacity:0;transform:translateX(-40px)}
+
+.slide-bg{position:absolute;inset:0;background:linear-gradient(170deg,var(--white) 0%,#EEF6FC 50%,var(--silver) 100%);z-index:0}
+.slide>*:not(.slide-bg){position:relative;z-index:1}
+
+.slide-scroll{
+flex:1;overflow-y:auto;overflow-x:hidden;
+-webkit-overflow-scrolling:touch;
+padding:20px 20px calc(var(--nav-height) + 20px) 20px;
+scroll-behavior:smooth;
+}
+.slide-scroll>*:first-child{margin-top:0}
+
+.slide-header{text-align:center;padding:8px 0 20px 0;width:100%}
+.slide-header h1{font-family:'Montserrat','Arial Black',sans-serif;font-weight:900;font-size:clamp(1.25rem,4vw,2rem);color:var(--cobalt);line-height:1.2;margin-bottom:6px}
+.slide-header h1 span{color:var(--cyan-text)}
+.slide-header .accent-line{width:60px;height:3px;background:var(--cyan);border-radius:2px;margin:10px auto 0}
+.slide-header p{font-size:clamp(0.85rem,2.5vw,1.05rem);color:#64748B;margin-top:6px;font-weight:500}
+
+.slide-content{width:100%;max-width:960px;margin:0 auto}
+
+.card{
+background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+border:1px solid rgba(0,182,255,0.12);border-radius:var(--radius);padding:16px;margin-bottom:12px;
+box-shadow:var(--shadow);
+}
+.card-grid{display:grid;grid-template-columns:1fr;gap:12px}
+
+.kpi-badge{
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:linear-gradient(135deg,var(--cobalt),var(--cobalt-dark));color:var(--white);
+border-radius:var(--radius);padding:16px 12px;text-align:center;min-height:80px;
+}
+.kpi-badge .kpi-value{font-family:'Montserrat','Arial Black',sans-serif;font-size:clamp(1.5rem,5vw,2.2rem);font-weight:900;line-height:1}
+.kpi-badge .kpi-label{font-size:clamp(0.65rem,2vw,0.8rem);margin-top:4px;opacity:0.85;font-weight:500}
+
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px;border-radius:var(--radius);border:1px solid #E2E8F0}
+table{width:100%;border-collapse:collapse;font-size:clamp(0.78rem,2.2vw,0.9rem);min-width:400px}
+thead th{background:var(--cobalt);color:var(--white);padding:10px 12px;text-align:left;font-weight:700;font-size:clamp(0.68rem,1.8vw,0.8rem);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid #E2E8F0;vertical-align:top}
+tbody tr:nth-child(even){background:#F8FAFC}
+tbody tr:hover{background:#E0F2FE}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;white-space:nowrap}
+.badge-green{background:#D1FAE5;color:#065F46}
+.badge-blue{background:#DBEAFE;color:#1E3A8A}
+.badge-amber{background:#FEF3C7;color:#92400E}
+.badge-red{background:#FEE2E2;color:#991B1B}
+
+.progress-bar{width:100%;height:6px;background:#E2E8F0;border-radius:3px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;border-radius:3px;background:var(--gradient);transition:width 0.8s ease}
+
+.logo-svg{margin-bottom:12px;max-width:90vw;height:auto}
+.logo-img{width:80px;height:80px;margin-bottom:16px;border-radius:16px;box-shadow:0 4px 24px rgba(0,74,173,0.2);background:white;padding:8px}
+
+.footer-slide{position:absolute;bottom:calc(var(--nav-height) + 8px);left:0;right:0;text-align:center;font-size:0.65rem;color:#94A3B8;z-index:2;padding:0 16px}
+
+.navigation{
+position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+display:flex;align-items:center;gap:12px;z-index:100;
+background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+padding:8px 16px;border-radius:32px;box-shadow:0 4px 24px rgba(0,0,0,0.12);
+border:1px solid rgba(0,74,173,0.1);
+}
+.nav-btn{
+width:36px;height:36px;border-radius:50%;border:2px solid var(--cobalt);background:transparent;
+color:var(--cobalt);cursor:pointer;display:flex;align-items:center;justify-content:center;
+font-size:1rem;transition:all 0.2s;flex-shrink:0;
+}
+.nav-btn:hover{background:var(--cobalt);color:var(--white)}
+.nav-btn:active{transform:scale(0.92)}
+.nav-btn:disabled{opacity:0.25;cursor:default;background:transparent;color:var(--cobalt)}
+.nav-dots{display:flex;gap:5px;overflow-x:auto;max-width:50vw;padding:0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav-dots::-webkit-scrollbar{display:none}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:#CBD5E1;cursor:pointer;transition:all 0.2s;border:none;flex-shrink:0}
+.nav-dot.active{background:var(--cobalt);transform:scale(1.35)}
+.nav-dot:hover{background:var(--cyan-text)}
+
+.slide-counter{position:fixed;top:12px;right:16px;font-size:0.75rem;color:#94A3B8;z-index:100;font-weight:600;background:rgba(255,255,255,0.8);padding:4px 10px;border-radius:20px;backdrop-filter:blur(8px)}
+
+.portada{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.portada .logo-main{margin-bottom:20px}
+.portada h1{font-size:clamp(1.6rem,5vw,2.8rem);color:var(--cobalt);margin-bottom:10px;line-height:1.15}
+.portada .subtitle{font-size:clamp(0.9rem,2.5vw,1.2rem);color:#64748B;font-weight:500;margin-bottom:24px}
+.portada .meta-info{display:flex;flex-direction:column;gap:8px;font-size:clamp(0.8rem,2.2vw,0.92rem);color:#64748B;margin-bottom:24px;text-align:center}
+.portada .tagline{font-size:clamp(0.75rem,2vw,0.95rem);color:var(--cyan-text);font-weight:700;padding:10px 20px;border:2px solid var(--cyan-text);border-radius:24px;display:inline-block;background:rgba(0,136,204,0.04)}
+
+.structure-tree{
+font-family:'Courier New',monospace;font-size:clamp(0.6rem,1.8vw,0.82rem);
+background:#1E293B;color:#E2E8F0;padding:14px 16px;border-radius:var(--radius);
+white-space:pre;line-height:1.6;overflow-x:auto;
+}
+
+.checklist{list-style:none;padding:0}
+.checklist li{padding:6px 0;font-size:clamp(0.8rem,2.2vw,0.92rem);display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.checklist .icon{font-size:1rem;flex-shrink:0;margin-top:2px}
+
+.two-col{display:grid;grid-template-columns:1fr;gap:16px}
+
+.section-title{color:var(--cobalt);margin-bottom:8px;font-size:clamp(0.88rem,2.5vw,0.98rem);font-weight:700}
+
+.cta-block{
+background:linear-gradient(135deg,var(--cobalt),var(--cobalt-dark));color:var(--white);
+padding:16px 24px;border-radius:var(--radius);text-align:center;max-width:600px;margin:16px auto 0;
+}
+.cta-block p{font-size:clamp(0.9rem,2.5vw,1.1rem);font-weight:700;line-height:1.5}
+.cta-block span{color:var(--cyan)}
+
+@media(min-width:1024px){
+.slide-scroll{padding:32px 64px calc(var(--nav-height) + 32px) 64px}
+.slide-header{padding:12px 0 28px 0}
+.slide-header h1{font-size:clamp(1.8rem,3vw,2.6rem)}
+.slide-header .accent-line{width:80px;height:4px;margin:12px auto 0}
+.card{padding:24px;margin-bottom:16px}
+.card-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.kpi-badge{padding:20px;min-height:100px}
+.kpi-badge .kpi-value{font-size:clamp(1.8rem,3vw,2.6rem)}
+.two-col{grid-template-columns:1fr 1fr;gap:24px}
+.navigation{padding:10px 24px;bottom:20px;gap:16px}
+.nav-btn{width:40px;height:40px}
+.nav-dot{width:10px;height:10px}
+.slide-counter{top:20px;right:24px;font-size:0.8rem}
+.structure-tree{padding:20px 24px;font-size:clamp(0.68rem,1vw,0.82rem)}
+.logo-img{width:100px;height:100px}
+}
+
+@media(min-width:768px) and (max-width:1023px){
+.slide-scroll{padding:24px 40px calc(var(--nav-height) + 24px) 40px}
+.card-grid{grid-template-columns:1fr 1fr}
+.two-col{grid-template-columns:1fr 1fr}
+}
+
+@media print{
+body{overflow:visible;height:auto;background:white}
+.presentation{overflow:visible;height:auto}
+.slide{position:relative;opacity:1!important;transform:none!important;page-break-after:always;pointer-events:auto;height:auto;min-height:100vh;overflow:visible}
+.slide-scroll{overflow:visible;padding:40px;page-break-inside:avoid}
+.navigation,.slide-counter{display:none!important}
+.slide-bg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="presentation" id="presentation">
+
+<!-- SLIDE 1: PORTADA -->
+<section class="slide active" id="slide-1">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content portada">
+<svg class="logo-svg" width="260" height="72" viewBox="0 0 280 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="2" y="10" width="60" height="60" rx="12" fill="#004AAD"/>
+<path d="M32 22L42 42H22L32 22Z" fill="#00B6FF"/>
+<circle cx="32" cy="52" r="5" fill="#00B6FF" opacity="0.6"/>
+<text x="78" y="48" font-family="Montserrat,Arial Black,sans-serif" font-weight="900" font-size="32" fill="#004AAD">V-ASCULAX</text>
+<text x="78" y="64" font-family="Inter,Segoe UI,sans-serif" font-weight="600" font-size="10" fill="#0088CC" letter-spacing="3">SUPLEMENTO VASCULAR</text>
+</svg>
+<h1>Propuesta de Nueva Campaña</h1>
+<p class="subtitle">Para V-ASCULAX — Mayo 2026</p>
+<div class="meta-info">
+<span><strong>Preparado para:</strong> Adriana Gómez</span>
+<span><strong>Preparado por:</strong> Equipo ASDIGITAL</span>
+</div>
+<div class="tagline">Estudiamos a su competencia. Diseñamos una campaña mejor.</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 2: DIAGNÓSTICO -->
+<section class="slide" id="slide-2">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>¿Cómo está su campaña <span>ahora mismo?</span></h1>
+<div class="accent-line"></div>
+<p>Un repaso honesto de lo que tenemos hoy</p>
+</div>
+<div class="two-col">
+<div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Aspecto</th><th>Situación actual</th></tr></thead>
+<tbody>
+<tr><td><strong>Anuncios activos</strong></td><td>Solo imágenes fijas (sin videos)</td></tr>
+<tr><td><strong>Cuenta de anuncios</strong></td><td>Temporalmente bloqueada (en trámite)</td></tr>
+<tr><td><strong>Presupuesto diario</strong></td><td>$128.000 COP</td></tr>
+<tr><td><strong>Meta de ventas</strong></td><td>20 por semana (80 al mes)</td></tr>
+<tr><td><strong>Campaña actual</strong></td><td>Solo para personas nuevas, sin seguimiento</td></tr>
+<tr><td><strong>Botón del anuncio</strong></td><td>"Ir al sitio web"</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<div class="card">
+<h3 class="section-title">Lo que nos preocupa</h3>
+<ul class="checklist">
+<li><span class="icon" style="color:#EF4444">&#9888;</span> El 60% de los anuncios que venden en su nicho son <strong>videos</strong>. Nosotros no tenemos ninguno.</li>
+<li><span class="icon" style="color:#EF4444">&#9888;</span> No le hacemos seguimiento a las personas que visitan su página y se van.</li>
+<li><span class="icon" style="color:#EF4444">&#9888;</span> En Colombia la gente prefiere escribir por <strong>WhatsApp</strong>, no entrar a una página.</li>
+<li><span class="icon" style="color:#EF4444">&#9888;</span> No hemos estudiado qué están haciendo sus competidores.</li>
+</ul>
+</div>
+<div class="card" style="border-color:rgba(239,68,68,0.3);background:rgba(254,226,226,0.3)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+<span style="font-size:1.2rem;color:#EF4444">&#9679;</span>
+<strong style="color:#991B1B;font-size:0.9rem">Importante: cuenta en trámite</strong>
+</div>
+<p style="font-size:0.8rem;color:#64748B">Estamos resolviendo el bloqueo con Facebook. Sin esto, no podemos lanzar la nueva campaña.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 3: INTELIGENCIA COMPETITIVA -->
+<section class="slide" id="slide-3">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Lo que descubrimos <span>estudiando a la competencia</span></h1>
+<div class="accent-line"></div>
+<p>Analizamos 110 anuncios de productos para las venas en Colombia</p>
+</div>
+<div class="card-grid" style="margin-bottom:16px">
+<div class="kpi-badge"><div class="kpi-value">110</div><div class="kpi-label">Anuncios revisados</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#0077D4,#00B6FF)"><div class="kpi-value">19</div><div class="kpi-label">Anuncios útiles</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#065F46,#10B981)"><div class="kpi-value">60%</div><div class="kpi-label">Son videos</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"><div class="kpi-value">$0,37</div><div class="kpi-label">Costo del estudio (USD)</div></div>
+</div>
+<div class="two-col">
+<div>
+<h3 class="section-title">¿Quién vende productos para las venas?</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Marca</th><th>Qué venden</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td><strong>No-Varix</strong></td><td>Medias de compresión</td><td>Imágenes</td></tr>
+<tr><td><strong>Juan y María</strong></td><td>Gel de castaño de indias</td><td>Videos</td></tr>
+<tr><td><strong>Tivelu</strong></td><td>Producto venoso</td><td>Videos</td></tr>
+<tr><td><strong>Dr. Kegel</strong></td><td>Plan personalizado</td><td>Videos</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<h3 class="section-title">Lo que más funciona</h3>
+<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600"><span>Anuncios con urgencia</span><span>40%</span></div><div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div></div>
+<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600"><span>Usan video</span><span>60%</span></div><div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div></div>
+<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600"><span>Botón de WhatsApp</span><span>La mayoría</span></div><div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div></div>
+<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600"><span>Preguntas como gancho</span><span>Sí, funciona</span></div><div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div></div>
+</div>
+</div>
+<div class="card" style="margin-top:8px;border-left:4px solid #10B981">
+<p style="font-size:0.85rem;color:var(--charcoal)"><strong>Lo más importante:</strong> Ninguno de sus competidores vende un <strong>suplemento oral</strong> por anuncios. Todos venden productos externos: medias, geles, cremas. V-ASCULAX tiene una ventaja que nadie está aprovechando.</p>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 4: POR QUÉ CAMBIAR -->
+<section class="slide" id="slide-4">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>4 razones para <span>cambiar la campaña</span></h1>
+<div class="accent-line"></div>
+<p>Cada una está respaldada por lo que vimos en el mercado</p>
+</div>
+<div class="card-grid">
+<div class="card" style="border-left:4px solid var(--cobalt)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+<span style="background:var(--cobalt);color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0">1</span>
+<h3 style="font-size:0.95rem;color:var(--cobalt)">El mercado pide videos</h3>
+</div>
+<p style="font-size:0.82rem;color:#64748B;margin-bottom:8px">El 60% de los anuncios que funcionan son videos. Nosotros no tenemos ninguno.</p>
+<div class="badge badge-blue">Vamos a crear 4 videos cortos</div>
+</div>
+<div class="card" style="border-left:4px solid var(--cyan-text)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+<span style="background:var(--cyan-text);color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0">2</span>
+<h3 style="font-size:0.95rem;color:var(--cobalt)">WhatsApp es lo que la gente usa</h3>
+</div>
+<p style="font-size:0.82rem;color:#64748B;margin-bottom:8px">En Colombia, la gente prefiere escribir por WhatsApp antes que entrar a una página web.</p>
+<div class="badge badge-green">WhatsApp en 10 de los 18 anuncios</div>
+</div>
+<div class="card" style="border-left:4px solid #F59E0B">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+<span style="background:#D97706;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0">3</span>
+<h3 style="font-size:0.95rem;color:var(--cobalt)">Perdemos a quienes no compran hoy</h3>
+</div>
+<p style="font-size:0.82rem;color:#64748B;margin-bottom:8px">Si alguien visita su página y se va, no le volvemos a mostrar el producto. Eso se puede arreglar.</p>
+<div class="badge badge-amber">Campaña de seguimiento con $38.000 COP/día</div>
+</div>
+<div class="card" style="border-left:4px solid #10B981">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+<span style="background:#059669;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;flex-shrink:0">4</span>
+<h3 style="font-size:0.95rem;color:var(--cobalt)">Su ventaja no se dice en los anuncios</h3>
+</div>
+<p style="font-size:0.82rem;color:#64748B;margin-bottom:8px">La competencia vende medias y cremas. V-ASCULAX es un suplemento que se toma por dentro. Eso es único.</p>
+<div class="badge badge-green">3 mensajes distintos para destacar</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 5: ESTRUCTURA DE CAMPAÑA -->
+<section class="slide" id="slide-5">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Así quedaría <span>la nueva campaña</span></h1>
+<div class="accent-line"></div>
+<p>2 grupos de anuncios, 18 anuncios en total — $128.000 COP al día</p>
+</div>
+<div class="structure-tree">
+<span style="color:#0088CC">GRUPO A: Para personas nuevas</span> ($90.000 COP/día)
+├── <span style="color:#10B981">Mensaje 1: Piernas cansadas</span> ($30.000/día)
+│   ├── Video vertical (20 segundos)
+│   ├── Imagen cuadrada
+│   └── Carrusel de 5 imágenes
+├── <span style="color:#10B981">Mensaje 2: Los 6 ingredientes</span> ($30.000/día)
+│   ├── Video vertical (20 segundos)
+│   ├── Imagen cuadrada
+│   └── Carrusel de 5 imágenes
+└── <span style="color:#10B981">Mensaje 3: Prevención después de los 40</span> ($30.000/día)
+    ├── Video vertical (20 segundos)
+    ├── Imagen cuadrada
+    └── Carrusel de 4 imágenes
+
+<span style="color:#F59E0B">GRUPO B: Para quienes ya visitaron su página</span> ($38.000 COP/día)
+└── <span style="color:#F59E0B">El mensaje que mejor funcione</span>
+    ├── Video corto (15 segundos) — con testimonio
+    ├── Imagen con precio visible
+    └── Carrusel con preguntas frecuentes
+
+<span style="color:#A78BFA">TOTAL: 18 anuncios | $128.000 COP/día | $3.840.000 COP al mes</span>
+</div>
+<div style="margin-top:16px">
+<h3 class="section-title">¿A quién le mostramos los anuncios?</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>Personas nuevas</th><th>Quienes ya visitaron</th></tr></thead>
+<tbody>
+<tr><td><strong>Ubicación</strong></td><td>Toda Colombia</td><td>Toda Colombia</td></tr>
+<tr><td><strong>Edad</strong></td><td>40 a 65 años o más</td><td>40 a 65 años o más</td></tr>
+<tr><td><strong>Intereses</strong></td><td>Varices, circulación, bienestar</td><td>Ya visitaron su página o Instagram</td></tr>
+<tr><td><strong>Excluimos</strong></td><td>Quienes ya compraron</td><td>Quienes ya compraron</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 6: LOS 3 MENSAJES -->
+<section class="slide" id="slide-6">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Los 3 mensajes <span>que vamos a usar</span></h1>
+<div class="accent-line"></div>
+<p>Cada uno habla de un problema diferente, pero del mismo producto</p>
+</div>
+<div class="card-grid">
+<div class="card" style="border-top:4px solid var(--cobalt)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+<span style="font-size:1.3rem;color:var(--cobalt)">&#9678;</span>
+<h3 style="font-size:1rem;color:var(--cobalt)">Mensaje 1: Piernas cansadas</h3>
+</div>
+<p style="font-size:0.78rem;color:#64748B;margin-bottom:4px"><strong>Para:</strong> Personas con várices o piernas pesadas</p>
+<p style="font-size:0.78rem;color:#64748B;margin-bottom:4px"><strong>Tono:</strong> Directo pero con cariño</p>
+<p style="font-size:0.82rem;color:var(--charcoal);margin-bottom:4px"><strong>Frase del anuncio:</strong> "¿Siente las piernas como plomo al final del día?"</p>
+<p style="font-size:0.75rem;color:#64748B;margin-bottom:8px"><strong>Botón:</strong> Enviar mensaje por WhatsApp</p>
+<div class="badge badge-blue">Video + Imagen + Carrusel de 5 imágenes</div>
+</div>
+<div class="card" style="border-top:4px solid var(--cyan-text)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+<span style="font-size:1.3rem;color:var(--cyan-text)">&#9881;</span>
+<h3 style="font-size:1rem;color:var(--cobalt)">Mensaje 2: Los 6 ingredientes</h3>
+</div>
+<p style="font-size:0.78rem;color:#64748B;margin-bottom:4px"><strong>Para:</strong> Personas que se fijan en lo natural</p>
+<p style="font-size:0.78rem;color:#64748B;margin-bottom:4px"><strong>Tono:</strong> Informativo, con base científica</p>
+<p style="font-size:0.82rem;color:var(--charcoal);margin-bottom:4px"><strong>Frase del anuncio:</strong> "6 ingredientes. Un solo propósito: su circulación."</p>
+<p style="font-size:0.75rem;color:#64748B;margin-bottom:8px"><strong>Botón:</strong> Más información</p>
+<div class="badge badge-green">Video + Imagen + Carrusel de 5 imágenes</div>
+</div>
+<div class="card" style="border-top:4px solid #10B981">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+<span style="font-size:1.3rem;color:#10B981">&#9670;</span>
+<h3 style="font-size:1rem;color:var(--cobalt)">Mensaje 3: Después de los 40</h3>
+</div>
+<p style="font-size:0.78rem;color:#64748B;margin-bottom:4px"><strong>Para:</strong> Personas que quieren prevenir</p>
+<p style="font-size:0.78rem;color:#64748B;margin-bottom:4px"><strong>Tono:</strong> Suave, preventivo</p>
+<p style="font-size:0.82rem;color:var(--charcoal);margin-bottom:4px"><strong>Frase del anuncio:</strong> "Después de los 40, su circulación cambia. No tiene que aceptarlo."</p>
+<p style="font-size:0.75rem;color:#64748B;margin-bottom:8px"><strong>Botón:</strong> Conozca V-ASCULAX</p>
+<div class="badge badge-amber">Video + Imagen + Carrusel de 4 imágenes</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 7: LOS 12 CREATIVOS -->
+<section class="slide" id="slide-7">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Los 12 anuncios <span>nuevos</span></h1>
+<div class="accent-line"></div>
+<p>4 videos, 4 imágenes y 4 carruseles — todos pensados para vender</p>
+</div>
+<h3 class="section-title">&#9654; Videos (verticales, para el celular)</h3>
+<div class="table-wrap" style="margin-bottom:16px">
+<table>
+<thead><tr><th></th><th>Mensaje</th><th>Duración</th><th>Qué se ve</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-blue">V1</span></td><td>Piernas cansadas</td><td>20 seg</td><td>Mujer masajeándose las piernas, luego el frasco, luego caminando tranquila</td></tr>
+<tr><td><span class="badge badge-blue">V2</span></td><td>Los 6 ingredientes</td><td>20 seg</td><td>Los 6 ingredientes apareciendo uno por uno con su beneficio</td></tr>
+<tr><td><span class="badge badge-blue">V3</span></td><td>Después de los 40</td><td>20 seg</td><td>Persona sentada, luego caminando activa al aire libre</td></tr>
+<tr><td><span class="badge badge-blue">V4</span></td><td>Seguimiento</td><td>15 seg</td><td>Persona sonriendo + oferta del Pack Vitalidad</td></tr>
+</tbody>
+</table>
+</div>
+<h3 class="section-title">&#9634; Imágenes (cuadradas)</h3>
+<div class="table-wrap" style="margin-bottom:16px">
+<table>
+<thead><tr><th></th><th>Mensaje</th><th>Qué se ve</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-green">I1</span></td><td>Piernas cansadas</td><td>Mujer caminando en un parque. Texto: "Piernas ligeras, vida plena"</td></tr>
+<tr><td><span class="badge badge-green">I2</span></td><td>Los 6 ingredientes</td><td>Los 6 ingredientes en círculo sobre madera, frasco al centro</td></tr>
+<tr><td><span class="badge badge-green">I3</span></td><td>Después de los 40</td><td>Persona activa haciendo ejercicio suave. Colores: azul y verde</td></tr>
+<tr><td><span class="badge badge-green">I4</span></td><td>Seguimiento</td><td>3 frascos + letrero "ENVÍO GRATIS". Precio visible: $514.122</td></tr>
+</tbody>
+</table>
+</div>
+<h3 class="section-title">&#9635; Carruseles (varias imágenes que se deslizan)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>Mensaje</th><th>Imágenes</th><th>Qué cuentan</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-amber">C1</span></td><td>Piernas cansadas</td><td>5</td><td>Problema → Señales → Causa → Solución → WhatsApp</td></tr>
+<tr><td><span class="badge badge-amber">C2</span></td><td>Los 6 ingredientes</td><td>5</td><td>Título → Ingredientes de 2 en 2 → Fórmula completa</td></tr>
+<tr><td><span class="badge badge-amber">C3</span></td><td>Después de los 40</td><td>4</td><td>Señales → Síntomas → Testimonio → Pack Vitalidad</td></tr>
+<tr><td><span class="badge badge-amber">C4</span></td><td>Preguntas frecuentes</td><td>4</td><td>¿Tiene dudas? → Respuestas → WhatsApp</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 8: QUÉ NECESITAMOS -->
+<section class="slide" id="slide-8">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Lo que ya tenemos <span>y lo que falta</span></h1>
+<div class="accent-line"></div>
+<p>Para que vea cuánto avanzamos</p>
+</div>
+<div class="two-col">
+<div>
+<div class="card" style="margin-bottom:12px">
+<h3 style="color:#10B981;margin-bottom:10px;font-size:0.95rem">&#10003; Ya lo tenemos</h3>
+<ul class="checklist">
+<li><span class="icon" style="color:#10B981">&#10003;</span> Logo de V-ASCULAX</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Fotos del producto</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Imágenes estáticas de la campaña anterior</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Perfil de su cliente ideal</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Manual de marca</li>
+</ul>
+</div>
+</div>
+<div>
+<h3 class="section-title">&#9635; Lo que necesitamos hacer</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Qué</th><th>Cantidad</th><th>Prioridad</th></tr></thead>
+<tbody>
+<tr><td>Voz en off (locución)</td><td>4</td><td><span class="badge badge-red">Alta</span></td></tr>
+<tr><td>Fotos de personas mayores</td><td>6 a 8</td><td><span class="badge badge-red">Alta</span></td></tr>
+<tr><td>Videos</td><td>4</td><td><span class="badge badge-red">Alta</span></td></tr>
+<tr><td>Imágenes finales</td><td>4</td><td><span class="badge badge-red">Alta</span></td></tr>
+<tr><td>Carruseles</td><td>4</td><td><span class="badge badge-red">Alta</span></td></tr>
+<tr><td>Fotos de ingredientes</td><td>6</td><td><span class="badge badge-amber">Media</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<h3 class="section-title">&#128197; Calendario estimado</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Semana</th><th>Qué hacemos</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><strong>Semana 1</strong></td><td>Locuciones + Fotos + Iconos</td><td>Material base listo</td></tr>
+<tr><td><strong>Semana 1 a 2</strong></td><td>Producción de los 4 videos</td><td>4 videos listos</td></tr>
+<tr><td><strong>Semana 2</strong></td><td>Diseño de imágenes y carruseles</td><td>Todo el material visual</td></tr>
+<tr><td><strong>Semana 2</strong></td><td>Revisión de calidad</td><td>Aprobado para publicar</td></tr>
+<tr><td><strong>Semana 3</strong></td><td>Montaje en Facebook/Instagram</td><td>18 anuncios publicados</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 9: NÚMEROS -->
+<section class="slide" id="slide-9">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Los números <span>de la campaña</span></h1>
+<div class="accent-line"></div>
+<p>Todo se puede medir desde el primer día</p>
+</div>
+<div class="card-grid" style="margin-bottom:16px">
+<div class="kpi-badge"><div class="kpi-value">20</div><div class="kpi-label">Ventas por semana</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#0077D4,#00B6FF)"><div class="kpi-value">$48K</div><div class="kpi-label">Costo máximo por venta (COP)</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#065F46,#10B981)"><div class="kpi-value">10,7x</div><div class="kpi-label">Retorno esperado</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)"><div class="kpi-value">$514K</div><div class="kpi-label">Venta promedio (COP)</div></div>
+</div>
+<div class="two-col">
+<div>
+<h3 class="section-title">Metas principales</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Qué medimos</th><th>Meta</th></tr></thead>
+<tbody>
+<tr><td>Ventas por semana</td><td><strong>20</strong></td></tr>
+<tr><td>Costo máximo por venta</td><td><strong>$48.000 COP</strong></td></tr>
+<tr><td>Retorno de la inversión</td><td><strong>10,7 veces</strong></td></tr>
+<tr><td>Personas que hacen clic</td><td><strong>Más del 1,5%</strong></td></tr>
+<tr><td>Costo por clic</td><td><strong>Menos de $800 COP</strong></td></tr>
+<tr><td>Venta promedio</td><td><strong>$514.122 COP</strong></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<h3 class="section-title">Proyección del mes</h3>
+<div class="table-wrap" style="margin-bottom:12px">
+<table>
+<tbody>
+<tr><td><strong>Inversión del mes</strong></td><td>$3.840.000 COP</td></tr>
+<tr><td><strong>Ventas estimadas</strong></td><td>80</td></tr>
+<tr><td><strong>Ventas en dinero</strong></td><td>$41.129.760 COP</td></tr>
+<tr><td><strong>Ganancia estimada</strong></td><td style="color:#10B981;font-weight:700">$37.289.760 COP</td></tr>
+</tbody>
+</table>
+</div>
+<h3 class="section-title">Revisiones periódicas</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Día</th><th>Qué revisamos</th><th>Qué decidimos</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-blue">3</span></td><td>Cuántos hacen clic</td><td>Apagar los que no funcionen</td></tr>
+<tr><td><span class="badge badge-green">7</span></td><td>Cuál mensaje vende más</td><td>Activar el seguimiento</td></tr>
+<tr><td><span class="badge badge-amber">14</span></td><td>Comparar anuncios</td><td>Cambiar los peores</td></tr>
+<tr><td><span class="badge badge-red">21</span></td><td>Resultados finales</td><td>20 o más ventas por semana</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 10: PLAN -->
+<section class="slide" id="slide-10">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Plan de <span>trabajo</span></h1>
+<div class="accent-line"></div>
+<p>De la idea al lanzamiento, paso a paso</p>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Paso</th><th>Qué hacemos</th><th>Cuánto tarda</th><th>Fecha</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><strong>1</strong></td><td>Estudio de la competencia</td><td>Listo</td><td>17 de mayo</td><td><span class="badge badge-green">&#10003; Listo</span></td></tr>
+<tr><td><strong>2</strong></td><td>Diseño de la campaña (18 anuncios)</td><td>Listo</td><td>17 de mayo</td><td><span class="badge badge-green">&#10003; Listo</span></td></tr>
+<tr><td><strong>3</strong></td><td><strong>Su aprobación, Adriana</strong></td><td>2 a 3 días</td><td>20 a 22 de mayo</td><td><span class="badge badge-amber">&#9203; Pendiente</span></td></tr>
+<tr><td><strong>4</strong></td><td>Producción de videos e imágenes</td><td>5 a 7 días</td><td>22 a 29 de mayo</td><td><span class="badge badge-amber">&#9203; Pendiente</span></td></tr>
+<tr><td><strong>5</strong></td><td>Revisión de calidad</td><td>1 a 2 días</td><td>29 a 30 de mayo</td><td><span class="badge badge-amber">&#9203; Pendiente</span></td></tr>
+<tr><td><strong>6</strong></td><td>Montaje en Facebook e Instagram</td><td>1 día</td><td>30 a 31 de mayo</td><td><span class="badge badge-amber">&#9203; Pendiente</span></td></tr>
+<tr><td><strong>7</strong></td><td><strong>¡Lanzamiento!</strong></td><td>—</td><td><strong>31 de mayo</strong></td><td><span class="badge badge-blue">&#9654; Meta</span></td></tr>
+<tr><td><strong>8</strong></td><td>Primera revisión (día 3)</td><td>—</td><td>3 de junio</td><td><span class="badge badge-amber">&#9203;</span></td></tr>
+<tr><td><strong>9</strong></td><td>Segunda revisión (día 7)</td><td>—</td><td>7 de junio</td><td><span class="badge badge-amber">&#9203;</span></td></tr>
+<tr><td><strong>10</strong></td><td>Tercera revisión (día 14)</td><td>—</td><td>14 de junio</td><td><span class="badge badge-amber">&#9203;</span></td></tr>
+<tr><td><strong>11</strong></td><td>Revisión final (día 21)</td><td>—</td><td>21 de junio</td><td><span class="badge badge-amber">&#9203;</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="card" style="margin-top:12px">
+<h3 class="section-title">Lo que necesitamos de usted ahora</h3>
+<ul class="checklist">
+<li><span class="icon" style="color:#10B981">&#10003;</span> Esta presentación</li>
+<li><span class="icon" style="color:#F59E0B">&#9203;</span> Que nos diga si le gustan los 3 mensajes</li>
+<li><span class="icon" style="color:#F59E0B">&#9203;</span> Autorizar la producción de los videos</li>
+<li><span class="icon" style="color:#F59E0B">&#9203;</span> Esperar el desbloqueo de la cuenta de Facebook</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 11: REGLAS -->
+<section class="slide" id="slide-11">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content">
+<div class="slide-header">
+<h1>Las reglas de Facebook <span>para productos de salud</span></h1>
+<div class="accent-line"></div>
+<p>Así nos aseguramos de que no nos rechacen los anuncios</p>
+</div>
+<div class="two-col">
+<div>
+<div class="table-wrap" style="margin-bottom:12px">
+<table>
+<thead><tr><th>Regla</th><th>Cómo estamos</th></tr></thead>
+<tbody>
+<tr><td>Sin promesas de cura</td><td><span class="badge badge-green">&#10003; Cumplido</span></td></tr>
+<tr><td>Sin fotos de antes y después</td><td><span class="badge badge-green">&#10003; Cumplido</span></td></tr>
+<tr><td>Sin engaños</td><td><span class="badge badge-green">&#10003; Cumplido</span></td></tr>
+<tr><td>Sin señalar condiciones de salud</td><td><span class="badge badge-green">&#10003; Cumplido</span></td></tr>
+<tr><td>Aviso de que es suplemento</td><td><span class="badge badge-green">&#10003; Cumplido</span></td></tr>
+<tr><td>Poco texto en las imágenes</td><td><span class="badge badge-green">&#10003; Cumplido</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<div class="card" style="border-left:4px solid #10B981;margin-bottom:12px">
+<h3 style="color:#10B981;margin-bottom:8px;font-size:0.95rem">&#10003; Frases que SÍ usamos</h3>
+<ul class="checklist">
+<li><span class="icon" style="color:#10B981">&#10003;</span> "Apoya tu circulación"</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> "Bienestar vascular"</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> "Resultados graduales"</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> "Suplemento alimenticio"</li>
+</ul>
+</div>
+<div class="card" style="border-left:4px solid #EF4444">
+<h3 style="color:#EF4444;margin-bottom:8px;font-size:0.95rem">&#10007; Frases que NO usamos</h3>
+<ul class="checklist">
+<li><span class="icon" style="color:#EF4444">&#10007;</span> "Cura las várices"</li>
+<li><span class="icon" style="color:#EF4444">&#10007;</span> "Elimina las arañitas"</li>
+<li><span class="icon" style="color:#EF4444">&#10007;</span> "Tratamiento médico"</li>
+<li><span class="icon" style="color:#EF4444">&#10007;</span> "Resultados en 24 horas"</li>
+<li><span class="icon" style="color:#EF4444">&#10007;</span> "Garantizado"</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+<!-- SLIDE 12: PRÓXIMO PASO -->
+<section class="slide" id="slide-12">
+<div class="slide-bg"></div>
+<div class="slide-scroll">
+<div class="slide-content portada" style="padding-top:16px">
+<div class="slide-header">
+<h1>¿Qué <span>sigue?</span></h1>
+<div class="accent-line"></div>
+<p>Lo que necesitamos de usted, Adriana</p>
+</div>
+<div class="two-col" style="margin-bottom:16px">
+<div class="card" style="border-left:4px solid var(--cobalt)">
+<h3 style="color:var(--cobalt);margin-bottom:10px;font-size:1rem">Lo que le pedimos hoy:</h3>
+<ul class="checklist">
+<li><span class="icon">1.</span> Que revise los 3 mensajes de esta presentación</li>
+<li><span class="icon">2.</span> Que nos diga si le gustan o quiere cambiar algo</li>
+<li><span class="icon">3.</span> Que nos confirme si las fotos del producto son suficientes</li>
+<li><span class="icon">4.</span> Que nos dé el visto bueno para empezar con los videos</li>
+</ul>
+</div>
+<div class="card" style="border-left:4px solid #10B981">
+<h3 style="color:#10B981;margin-bottom:10px;font-size:1rem">Nosotros nos encargamos de todo lo demás:</h3>
+<ul class="checklist">
+<li><span class="icon" style="color:#10B981">&#10003;</span> Producir los 4 videos</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Diseñar las 4 imágenes y los 4 carruseles</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Publicar los 18 anuncios en Facebook e Instagram</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Configurar a quién se le muestran</li>
+<li><span class="icon" style="color:#10B981">&#10003;</span> Revisar los resultados todos los días</li>
+</ul>
+</div>
+</div>
+<div style="display:flex;gap:12px;justify-content:center;margin-bottom:16px;flex-wrap:wrap">
+<div class="kpi-badge" style="min-width:160px"><div class="kpi-value" style="font-size:1.2rem">22 de mayo</div><div class="kpi-label">Para aprobar</div></div>
+<div class="kpi-badge" style="background:linear-gradient(135deg,#065F46,#10B981);min-width:160px"><div class="kpi-value" style="font-size:1.2rem">31 de mayo</div><div class="kpi-label">Lanzamiento</div></div>
+</div>
+<div class="cta-block">
+<p>"Adriana, en Colombia nadie está vendiendo un suplemento oral para las venas por anuncios. Todos venden medias y cremas. <span style="color:var(--cyan)">V-ASCULAX puede ser el primero.</span>"</p>
+</div>
+</div>
+</div>
+<div class="footer-slide">ASDIGITAL — Confidencial</div>
+</section>
+
+</div>
+
+<!-- Navigation -->
+<nav class="navigation" id="navigation">
+<button class="nav-btn" id="prevBtn" onclick="prevSlide()" aria-label="Anterior">&#8592;</button>
+<div class="nav-dots" id="navDots"></div>
+<button class="nav-btn" id="nextBtn" onclick="nextSlide()" aria-label="Siguiente">&#8594;</button>
+</nav>
+
+<div class="slide-counter" id="slideCounter">1 / 12</div>
+
+<script>
+(function(){
+var slides=document.querySelectorAll('.slide');
+var total=slides.length;
+var current=0;
+var dotsContainer=document.getElementById('navDots');
+var counter=document.getElementById('slideCounter');
+var prevBtn=document.getElementById('prevBtn');
+var nextBtn=document.getElementById('nextBtn');
+
+for(var i=0;i<total;i++){
+var dot=document.createElement('button');
+dot.className='nav-dot'+(i===0?' active':'');
+dot.setAttribute('aria-label','Diapositiva '+(i+1));
+dot.addEventListener('click',(function(idx){return function(){goToSlide(idx)}})(i));
+dotsContainer.appendChild(dot);
+}
+
+function updateUI(){
+for(var i=0;i<total;i++){
+slides[i].classList.remove('active','prev');
+if(i===current)slides[i].classList.add('active');
+else if(i<current)slides[i].classList.add('prev');
+}
+var dots=dotsContainer.querySelectorAll('.nav-dot');
+for(var j=0;j<dots.length;j++){
+dots[j].classList.toggle('active',j===current);
+}
+counter.textContent=(current+1)+' / '+total;
+prevBtn.disabled=current===0;
+nextBtn.disabled=current===total-1;
+var activeSlide=slides[current].querySelector('.slide-scroll');
+if(activeSlide)activeSlide.scrollTop=0;
+}
+
+window.goToSlide=function(idx){
+if(idx>=0&&idx<total){current=idx;updateUI()}
+};
+window.nextSlide=function(){if(current<total-1){current++;updateUI()}};
+window.prevSlide=function(){if(current>0){current--;updateUI()}};
+
+document.addEventListener('keydown',function(e){
+if(e.key==='ArrowRight'||e.key==='Right'){e.preventDefault();window.nextSlide()}
+if(e.key==='ArrowLeft'||e.key==='Left'){e.preventDefault();window.prevSlide()}
+});
+
+var touchStartX=0;
+var touchEndX=0;
+document.addEventListener('touchstart',function(e){touchStartX=e.changedTouches[0].screenX},{passive:true});
+document.addEventListener('touchend',function(e){
+touchEndX=e.changedTouches[0].screenX;
+var diff=touchStartX-touchEndX;
+if(Math.abs(diff)>50){
+if(diff>0)window.nextSlide();
+else window.prevSlide();
+}
+},{passive:true});
+
+updateUI();
+})();
+</script>
+</body>
+</html>
